@@ -3,31 +3,6 @@
 #include <unistd.h>
 using namespace std;
 
-/* Trabalho da M3 de algoritmos feito por: Arthur Gabriel Faria, Felipe Nogueira Gomes e Gustavo Alberton
- * Seguindo os requisitos do PDF:
- * R1. Menu. Ao iniciar, o programa exibe um menu com três opções: Jogar, Como jogar (explica o objetivo e as teclas) e
-Sair. O menu reaparece ao final de cada partida, até o usuário escolher Sair. Cada nova partida começa do início:
-mapas no estado original e jogador na posição inicial.
-R2. Dois mapas. O jogo tem dois mapas (andar 1 e andar 2), cada um guardado em uma matriz de inteiros do mesmo
-tamanho, com no mínimo 10 linhas × 20 colunas. Os tamanhos ficam em constantes (por exemplo, LINHAS e
-COLUNAS). Os mapas devem ser labirintos de verdade — com corredores formados por paredes internas, e não salas
-vazias — e toda a borda de cada mapa deve ser parede.
-R3. Movimento e colisão. O jogador se move uma casa por vez com w (cima), s (baixo), a (esquerda) e d (direita).
-Antes de mover, o programa verifica a casa de destino: se for parede, o jogador não se move. O jogador nunca pode
-sair da matriz.
-R4. Escadas. Cada escada existe na mesma posição (linha e coluna) nos dois mapas. Quando o jogador entra em
-uma casa de escada, ele passa para o outro mapa, na mesma posição. Ao sair de uma escada, ela deve continuar no
-mapa — a escada não pode desaparecer depois que o jogador passa por ela. Cada mapa tem no mínimo duas
-escadas.
-R5. Saída. Existe uma única saída, no andar 1. O jogador começa no andar 1, mas a saída fica em uma região que não
-pode ser alcançada sem usar escadas: o caminho obriga o jogador a subir para o andar 2 e descer de volta por outra
-escada.
-R6. Tela. Acima ou abaixo do mapa, o jogo informa em qual andar o jogador está e quais são as teclas de movimento.
-Só o mapa do andar atual é exibido.
-R7. Vitória. Quando o jogador chega à saída, o jogo exibe uma mensagem de vitória e volta ao menu
- * */
-
-
 const int LINHAS = 10;
 const int COLUNAS = 20;
 
@@ -48,28 +23,12 @@ void SetCursorPos(int XPos, int YPos) {
   printf("\033[%d;%dH", YPos + 1, XPos + 1);
 }
 
-void resetarJogo(int m[LINHAS][COLUNAS], const int m_inicial[LINHAS][COLUNAS],
-                 int n[LINHAS][COLUNAS], const int n_inicial[LINHAS][COLUNAS],
-                 int &andar, int &px, int &py) {
-  for (int i = 0; i < LINHAS; i++) {
-    for (int j = 0; j < COLUNAS; j++) {
-      m[i][j] = m_inicial[i][j];
-      n[i][j] = n_inicial[i][j];
-    }
-  }
-  andar = 1;
-  px = 1;
-  py = 1;
-}
-
 int main() {
-  printf("\033[?25l"); // desativa o cursor no console
+  printf("\033[?25l"); // código para desativar o cursor no console
 
-  // Códigos do mapa:
-  // 0 = chão livre | 1 = parede | 3 = escada (E) | 4 = saída (S)
-  // Escadas nas mesmas coordenadas em ambos os mapas: (3, 5) e (7, 14)
-
-  const int m_inicial[LINHAS][COLUNAS] = {
+  // 0 = chão | 1 = parede | 2 = jogador (@) | 3 = escada (E) | 4 = saída (S)
+  // Escadas na mesma posição nos dois mapas: (3, 5) e (7, 14)
+  const int m_base[LINHAS][COLUNAS] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 4, 1},
     {1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1},
@@ -82,7 +41,7 @@ int main() {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
   };
 
-  const int n_inicial[LINHAS][COLUNAS] = {
+  const int n_base[LINHAS][COLUNAS] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1},
     {1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1},
@@ -99,80 +58,81 @@ int main() {
   int n[LINHAS][COLUNAS];
   int andar = 1;
   int px = 1, py = 1;
-  resetarJogo(m, m_inicial, n, n_inicial, andar, px, py);
 
-  char tela = 'm'; // 'm' = menu, 'c' = como jogar, 'j' = jogando
+  char x, y = 'm'; // 'm' = menu, 'c' = como jogar, 'j' = jogando
 
   while (true) {
-    SetCursorPos(0, 0);
-    (void)system("clear");
+    if (y == 'm') {
+      SetCursorPos(0, 0);
+      (void)system("clear");
+      cout << "Labirinto Zicronico v1000\n";
+      cout << "(j) Jogar  (c) Como Jogar  (q) Sair\n: ";
+      y = getch();
 
-    if (tela == 'm') {
-      cout << "=== Labirinto Zicronico v1000 ===\n";
-      cout << "(j) Jogar\n";
-      cout << "(c) Como Jogar\n";
-      cout << "(q) Sair\n";
-      cout << ": ";
-
-      char opcao = getch();
-      if (opcao == 'q' || opcao == 'Q') {
+      if (y == 'q') {
         break;
-      } else if (opcao == 'j' || opcao == 'J') {
-        resetarJogo(m, m_inicial, n, n_inicial, andar, px, py);
-        tela = 'j';
-      } else if (opcao == 'c' || opcao == 'C') {
-        tela = 'c';
-      }
-      continue;
-    }
-
-    if (tela == 'c') {
-      cout << "=== Como Jogar ===\n";
-      cout << "Voce controla o @ no Andar 1 e precisa chegar na saida (S).\n";
-      cout << "A saida fica em uma area isolada do Andar 1: use as escadas (E)\n";
-      cout << "para subir ao Andar 2, atravessar o labirinto e descer por outra escada.\n\n";
-      cout << "Controles:\n";
-      cout << "  W - Cima\n";
-      cout << "  A - Esquerda\n";
-      cout << "  S - Baixo\n";
-      cout << "  D - Direita\n\n";
-      cout << "(m) Voltar ao menu  |  (j) Comecar o jogo\n";
-
-      char opcao = getch();
-      if (opcao == 'm' || opcao == 'M') {
-        tela = 'm';
-      } else if (opcao == 'j' || opcao == 'J') {
-        resetarJogo(m, m_inicial, n, n_inicial, andar, px, py);
-        tela = 'j';
-      }
-      continue;
-    }
-
-    // Tela de jogo (tela == 'j')
-    cout << "ANDAR ATUAL: " << andar << " de 2\n";
-    cout << "Teclas: [W] Cima | [A] Esquerda | [S] Baixo | [D] Direita | [Q] Menu\n\n";
-
-    // Exibe apenas o mapa do andar atual
-    for (int i = 0; i < LINHAS; i++) {
-      for (int j = 0; j < COLUNAS; j++) {
-        if (i == px && j == py) {
-          cout << "@";
-        } else {
-          int celula;
-          if (andar == 1) {
-            celula = m[i][j];
-          } else {
-            celula = n[i][j];
+      } else if (y == 'j') {
+        // Reseta os mapas e a posição inicial para nova partida
+        for (int i = 0; i < LINHAS; i++) {
+          for (int j = 0; j < COLUNAS; j++) {
+            m[i][j] = m_base[i][j];
+            n[i][j] = n_base[i][j];
           }
+        }
+        andar = 1;
+        px = 1;
+        py = 1;
+        m[px][py] = 2;
+      }
+      SetCursorPos(0, 0);
+      (void)system("clear");
+      continue;
+    }
 
-          switch (celula) {
+    if (y == 'c') {
+      SetCursorPos(0, 0);
+      (void)system("clear");
+      cout << "Voce controla o @ e precisa chegar na saida (S) no Andar 1.\n";
+      cout << "Use as escadas (E) para subir ao Andar 2 e voltar ao Andar 1.\n";
+      cout << "Teclas: W (cima), A (esquerda), S (baixo), D (direita).\n";
+      cout << "\n- Voltar ao menu (m)\n- Comecar o jogo (j)\n: ";
+      y = getch();
+
+      if (y == 'j') {
+        for (int i = 0; i < LINHAS; i++) {
+          for (int j = 0; j < COLUNAS; j++) {
+            m[i][j] = m_base[i][j];
+            n[i][j] = n_base[i][j];
+          }
+        }
+        andar = 1;
+        px = 1;
+        py = 1;
+        m[px][py] = 2;
+      }
+      SetCursorPos(0, 0);
+      (void)system("clear");
+      continue;
+    }
+
+    // Tela do jogo (y == 'j')
+    cout << "ANDAR: " << andar << " | Movimento: W (cima) A (esq) S (baixo) D (dir)\n";
+
+    // Imprime a matriz do andar atual (mesma técnica do código base)
+    if (andar == 1) {
+      for (int i = 0; i < LINHAS; i++) {
+        for (int j = 0; j < COLUNAS; j++) {
+          switch (m[i][j]) {
           case 0:
             cout << " ";
             break;
           case 1:
-            printf("\033[0;44m");
+            printf("\033[0;44m"); // fundo do texto azul
             cout << " ";
-            printf("\033[0m");
+            printf("\033[0m"); // todo texto normal
+            break;
+          case 2:
+            cout << "@";
             break;
           case 3:
             cout << "E";
@@ -184,66 +144,178 @@ int main() {
             cout << " ";
           }
         }
+        cout << endl;
       }
-      cout << endl;
-    }
-
-    cout << "\nLegenda: @ Jogador | E Escada | S Saida\n";
-
-    char tecla = getch();
-    int nx = px;
-    int ny = py;
-
-    if (tecla == 'q' || tecla == 'Q') {
-      tela = 'm';
-      continue;
-    } else if (tecla == 'w' || tecla == 'W') {
-      nx--;
-    } else if (tecla == 's' || tecla == 'S') {
-      nx++;
-    } else if (tecla == 'a' || tecla == 'A') {
-      ny--;
-    } else if (tecla == 'd' || tecla == 'D') {
-      ny++;
-    } else {
-      continue;
-    }
-
-    // Verifica limites da matriz e colisão
-    if (nx >= 0 && nx < LINHAS && ny >= 0 && ny < COLUNAS) {
-      int destino;
-      if (andar == 1) {
-        destino = m[nx][ny];
-      } else {
-        destino = n[nx][ny];
-      }
-
-      if (destino != 1) { // Não é parede
-        px = nx;
-        py = ny;
-
-        if (destino == 3) {
-          // Escada: alterna entre andar 1 e andar 2 na mesma coordenada (px, py)
-          if (andar == 1) {
-            andar = 2;
-          } else {
-            andar = 1;
+    } else if (andar == 2) {
+      for (int i = 0; i < LINHAS; i++) {
+        for (int j = 0; j < COLUNAS; j++) {
+          switch (n[i][j]) {
+          case 0:
+            cout << " ";
+            break;
+          case 1:
+            printf("\033[0;44m"); // fundo do texto azul
+            cout << " ";
+            printf("\033[0m"); // todo texto normal
+            break;
+          case 2:
+            cout << "@";
+            break;
+          case 3:
+            cout << "E";
+            break;
+          case 4:
+            cout << "S";
+            break;
+          default:
+            cout << " ";
           }
-        } else if (destino == 4 && andar == 1) {
-          // Vitória ao alcançar a saída no andar 1
-          SetCursorPos(0, 0);
-          (void)system("clear");
-          cout << "========================================\n";
-          cout << "   PARABENS! VOCE ESCAPOU DO LABIRINTO! \n";
-          cout << "========================================\n\n";
-          cout << "Pressione qualquer tecla para voltar ao menu...";
-          getch();
-          tela = 'm';
+        }
+        cout << endl;
+      }
+    }
+
+    cout << "Aperte (q) para voltar ao menu.\n";
+
+    // Atualiza jogador
+    x = getch(); // pega a tecla
+    switch (x) {
+    case 'q':
+      y = 'm';
+      break;
+
+    case 'w':
+      if (andar == 1) {
+        if (px - 1 >= 0 && m[px - 1][py] != 1) {
+          m[px][py] = m_base[px][py]; // restaura o piso original (0 ou 3)
+          px = px - 1;
+          if (m[px][py] == 3) {
+            andar = 2;
+            n[px][py] = 2;
+          } else if (m[px][py] == 4) {
+            SetCursorPos(0, 0);
+            (void)system("clear");
+            cout << "PARABENS! VOCE VENCEU!\nPressione qualquer tecla para voltar ao menu...";
+            getch();
+            y = 'm';
+          } else {
+            m[px][py] = 2;
+          }
+        }
+      } else if (andar == 2) {
+        if (px - 1 >= 0 && n[px - 1][py] != 1) {
+          n[px][py] = n_base[px][py]; // restaura o piso original (0 ou 3)
+          px = px - 1;
+          if (n[px][py] == 3) {
+            andar = 1;
+            m[px][py] = 2;
+          } else {
+            n[px][py] = 2;
+          }
         }
       }
+      break;
+
+    case 's':
+      if (andar == 1) {
+        if (px + 1 < LINHAS && m[px + 1][py] != 1) {
+          m[px][py] = m_base[px][py];
+          px = px + 1;
+          if (m[px][py] == 3) {
+            andar = 2;
+            n[px][py] = 2;
+          } else if (m[px][py] == 4) {
+            SetCursorPos(0, 0);
+            (void)system("clear");
+            cout << "PARABENS! VOCE VENCEU!\nPressione qualquer tecla para voltar ao menu...";
+            getch();
+            y = 'm';
+          } else {
+            m[px][py] = 2;
+          }
+        }
+      } else if (andar == 2) {
+        if (px + 1 < LINHAS && n[px + 1][py] != 1) {
+          n[px][py] = n_base[px][py];
+          px = px + 1;
+          if (n[px][py] == 3) {
+            andar = 1;
+            m[px][py] = 2;
+          } else {
+            n[px][py] = 2;
+          }
+        }
+      }
+      break;
+
+    case 'a':
+      if (andar == 1) {
+        if (py - 1 >= 0 && m[px][py - 1] != 1) {
+          m[px][py] = m_base[px][py];
+          py = py - 1;
+          if (m[px][py] == 3) {
+            andar = 2;
+            n[px][py] = 2;
+          } else if (m[px][py] == 4) {
+            SetCursorPos(0, 0);
+            (void)system("clear");
+            cout << "PARABENS! VOCE VENCEU!\nPressione qualquer tecla para voltar ao menu...";
+            getch();
+            y = 'm';
+          } else {
+            m[px][py] = 2;
+          }
+        }
+      } else if (andar == 2) {
+        if (py - 1 >= 0 && n[px][py - 1] != 1) {
+          n[px][py] = n_base[px][py];
+          py = py - 1;
+          if (n[px][py] == 3) {
+            andar = 1;
+            m[px][py] = 2;
+          } else {
+            n[px][py] = 2;
+          }
+        }
+      }
+      break;
+
+    case 'd':
+      if (andar == 1) {
+        if (py + 1 < COLUNAS && m[px][py + 1] != 1) {
+          m[px][py] = m_base[px][py];
+          py = py + 1;
+          if (m[px][py] == 3) {
+            andar = 2;
+            n[px][py] = 2;
+          } else if (m[px][py] == 4) {
+            SetCursorPos(0, 0);
+            (void)system("clear");
+            cout << "PARABENS! VOCE VENCEU!\nPressione qualquer tecla para voltar ao menu...";
+            getch();
+            y = 'm';
+          } else {
+            m[px][py] = 2;
+          }
+        }
+      } else if (andar == 2) {
+        if (py + 1 < COLUNAS && n[px][py + 1] != 1) {
+          n[px][py] = n_base[px][py];
+          py = py + 1;
+          if (n[px][py] == 3) {
+            andar = 1;
+            m[px][py] = 2;
+          } else {
+            n[px][py] = 2;
+          }
+        }
+      }
+      break;
     }
+
+    // coloca o cursor na posição inicial
+    SetCursorPos(0, 0);
   }
 
-  printf("\033[?25h"); // reativa o cursor ao sair do programa
   return 0;
 }
