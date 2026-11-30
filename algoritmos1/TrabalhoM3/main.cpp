@@ -3,6 +3,31 @@
 #include <unistd.h>
 using namespace std;
 
+/* Trabalho da M3 de algoritmos feito por: Arthur Gabriel Faria, Felipe Nogueira Gomes e Gustavo Alberton
+ * Seguindo os requisitos do PDF:
+ * R1. Menu. Ao iniciar, o programa exibe um menu com três opções: Jogar, Como jogar (explica o objetivo e as teclas) e
+Sair. O menu reaparece ao final de cada partida, até o usuário escolher Sair. Cada nova partida começa do início:
+mapas no estado original e jogador na posição inicial.
+R2. Dois mapas. O jogo tem dois mapas (andar 1 e andar 2), cada um guardado em uma matriz de inteiros do mesmo
+tamanho, com no mínimo 10 linhas × 20 colunas. Os tamanhos ficam em constantes (por exemplo, LINHAS e
+COLUNAS). Os mapas devem ser labirintos de verdade — com corredores formados por paredes internas, e não salas
+vazias — e toda a borda de cada mapa deve ser parede.
+R3. Movimento e colisão. O jogador se move uma casa por vez com w (cima), s (baixo), a (esquerda) e d (direita).
+Antes de mover, o programa verifica a casa de destino: se for parede, o jogador não se move. O jogador nunca pode
+sair da matriz.
+R4. Escadas. Cada escada existe na mesma posição (linha e coluna) nos dois mapas. Quando o jogador entra em
+uma casa de escada, ele passa para o outro mapa, na mesma posição. Ao sair de uma escada, ela deve continuar no
+mapa — a escada não pode desaparecer depois que o jogador passa por ela. Cada mapa tem no mínimo duas
+escadas.
+R5. Saída. Existe uma única saída, no andar 1. O jogador começa no andar 1, mas a saída fica em uma região que não
+pode ser alcançada sem usar escadas: o caminho obriga o jogador a subir para o andar 2 e descer de volta por outra
+escada.
+R6. Tela. Acima ou abaixo do mapa, o jogo informa em qual andar o jogador está e quais são as teclas de movimento.
+Só o mapa do andar atual é exibido.
+R7. Vitória. Quando o jogador chega à saída, o jogo exibe uma mensagem de vitória e volta ao menu
+ * */
+
+
 const int LINHAS = 10;
 const int COLUNAS = 20;
 
@@ -42,7 +67,7 @@ int main() {
 
   // Códigos do mapa:
   // 0 = chão livre | 1 = parede | 3 = escada (E) | 4 = saída (S)
-  // Nota: Escadas nas mesmas coordenadas em ambos os mapas: (3, 5) e (7, 14)
+  // Escadas nas mesmas coordenadas em ambos os mapas: (3, 5) e (7, 14)
 
   const int m_inicial[LINHAS][COLUNAS] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
@@ -133,7 +158,13 @@ int main() {
         if (i == px && j == py) {
           cout << "@";
         } else {
-          int celula = (andar == 1) ? m[i][j] : n[i][j];
+          int celula;
+          if (andar == 1) {
+            celula = m[i][j];
+          } else {
+            celula = n[i][j];
+          }
+
           switch (celula) {
           case 0:
             cout << " ";
@@ -180,7 +211,12 @@ int main() {
 
     // Verifica limites da matriz e colisão
     if (nx >= 0 && nx < LINHAS && ny >= 0 && ny < COLUNAS) {
-      int destino = (andar == 1) ? m[nx][ny] : n[nx][ny];
+      int destino;
+      if (andar == 1) {
+        destino = m[nx][ny];
+      } else {
+        destino = n[nx][ny];
+      }
 
       if (destino != 1) { // Não é parede
         px = nx;
@@ -188,7 +224,11 @@ int main() {
 
         if (destino == 3) {
           // Escada: alterna entre andar 1 e andar 2 na mesma coordenada (px, py)
-          andar = (andar == 1) ? 2 : 1;
+          if (andar == 1) {
+            andar = 2;
+          } else {
+            andar = 1;
+          }
         } else if (destino == 4 && andar == 1) {
           // Vitória ao alcançar a saída no andar 1
           SetCursorPos(0, 0);
