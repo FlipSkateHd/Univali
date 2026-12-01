@@ -6,7 +6,12 @@ using namespace std;
 /*Jogo feito com base nos arquivos modelo do professor Thiago Felski, e seguindo os requisitos do arquivo de descrição do trabalho.
  Feito por: Felipe Nogueira, Arthur Faria e Gustavo Alberton*/
 
-
+/*
+ *FEATURE:
+ *
+ corda desce mapa só se tiver em cima n
+o mesmo lugar *   TECLA L
+ * */
 
 const int LINHAS = 10;
 const int COLUNAS = 20;
@@ -98,7 +103,7 @@ int main() {
       SetCursorPos(0, 0);
       (void)system("clear");
       cout << "Voce controla o @ e precisa chegar na saida (S) no Andar 1.\n";
-      cout << "Use as escadas (E) para subir ao Andar 2 e voltar ao Andar 1.\n";
+      cout << "Use as escadas (E) para subir ao Andar 2 e voltar ao Andar 1 e a corda (L) para descer do andar 2 para o 1.\n";
       cout << "Teclas: W (cima), A (esquerda), S (baixo), D (direita).\n";
       cout << "\n- Voltar ao menu (m)\n- Comecar o jogo (j)\n: ";
       y = getch();
@@ -121,7 +126,7 @@ int main() {
     }
 
     // Tela do jogo (y == 'j')
-    cout << "ANDAR: " << andar << " | Movimento: W (cima) A (esq) S (baixo) D (dir)\n";
+    cout << "ANDAR: " << andar << " | Movimento: W (cima) A (esq) S (baixo) D (dir) L (usar corda)\n";
 
     // Imprime a matriz do andar atual (mesma técnica do código base)
     if (andar == 1) {
@@ -316,6 +321,21 @@ int main() {
         }
       }
       break;
+    case 'l':
+      if(andar == 2){
+        if(m[px][py] != 1){
+        for (int i = 0; i < LINHAS; i++) {
+          for (int j = 0; j < COLUNAS; j++) {
+            m[i][j] = m_base[i][j];
+            n[i][j] = n_base[i][j];
+          }
+        }
+
+          andar = 1;
+
+          m[px][py] = 2;
+        }
+      }
     }
 
     // coloca o cursor na posição inicial
