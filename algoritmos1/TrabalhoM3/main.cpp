@@ -1,7 +1,12 @@
-#include <iostream>
+#include <iostream>   
 #include <termios.h>
 #include <unistd.h>
 using namespace std;
+
+/*Jogo feito com base nos arquivos modelo do professor Thiago Felski, e seguindo os requisitos do arquivo de descrição do trabalho.
+ Feito por: Felipe Nogueira, Arthur Faria e Gustavo Alberton*/
+
+
 
 const int LINHAS = 10;
 const int COLUNAS = 20;
